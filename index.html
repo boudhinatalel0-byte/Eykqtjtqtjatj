@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boudhina Shop | Pro V2</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #FFD700;
+            --secondary: #25D366; 
+            --danger: #ff4757;
+            --bg: #0b0b0b;
+            --card-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-muted: #b0b0b0;
+            --border: rgba(255, 255, 255, 0.08);
+            --nav-bg: rgba(15, 15, 15, 0.95);
+        }
+
+        .light-mode {
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text-main: #2f3640;
+            --text-muted: #7f8c8d;
+            --border: rgba(0, 0, 0, 0.1);
+            --nav-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * { box-sizing: border-box; transition: background 0.3s, color 0.3s; }
+        
+        body {
+            margin: 0; font-family: 'Cairo', sans-serif;
+            background-color: var(--bg); color: var(--text-main);
+            padding-bottom: 80px; overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; background: var(--nav-bg); backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border);
+        }
+
+        .brand { font-weight: 900; font-size: 20px; color: var(--primary); letter-spacing: 1px; }
+        
+        .header-actions { display: flex; gap: 18px; align-items: center; }
+
+        .action-icon {
+            position: relative; font-size: 20px; cursor: pointer;
+            background: none; border: none; color: var(--text-main);
+        }
+
+        .dot {
+            position: absolute; top: -2px; right: -2px;
+            width: 10px; height: 10px; background: var(--danger);
+            border-radius: 50%; border: 2px solid var(--bg);
+            display: none; /* تظهر عند وجود إشعار */
+        }
+
+        .badge {
+            position: absolute; top: -8px; right: -10px;
+            background: var(--primary); color: #000;
+            font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: bold;
+        }
+
+        /* --- Layout --- */
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Grid & Cards --- */
+        .products-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .card { 
+            background: var(--card-bg); border-radius: 20px; overflow: hidden; 
+            border: 1px solid var(--border); box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-img-container { height: 220px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+        .card-img-container::-webkit-scrollbar { display: none; }
+        .card-img-container img { min-width: 100%; object-fit: cover; scroll-snap-align: start; }
+
+        .card-body { padding: 18px; }
+        .price-tag { color: var(--primary); font-weight: 900; font-size: 1.3rem; }
+
+        /* --- Buttons --- */
+        .btn {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            font-family: 'Cairo'; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+
+        /* --- Forms --- */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+        .input-control {
+            width: 100%; padding: 14px; background: var(--card-bg);
+            border: 1px solid var(--border); border-radius: 12px;
+            color: var(--text-main); font-family: 'Cairo'; outline: none;
+        }
+        .input-control:focus { border-color: var(--primary); }
+
+        /* --- Multiple Images Upload --- */
+        .upload-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .upload-box {
+            aspect-ratio: 1; background: var(--card-bg); border: 2px dashed var(--border);
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .upload-box img { width: 100%; height: 100%; object-fit: cover; }
+        .upload-box i { font-size: 24px; color: var(--text-muted); }
+
+        /* --- Chat UI --- */
+        .chat-overlay {
+            position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+            display: none; flex-direction: column;
+        }
+        .chat-header { 
+            padding: 15px 20px; background: var(--nav-bg); 
+            border-bottom: 1px solid var(--border); display: flex; 
+            align-items: center; justify-content: space-between;
+        }
+        .chat-msgs { 
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; 
+            flex-direction: column; gap: 12px; 
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); 
+            background-blend-mode: overlay; background-color: rgba(0,0,0,0.05);
+        }
+        .msg { padding: 12px 16px; border-radius: 18px; max-width: 75%; font-size: 14px; line-height: 1.5; }
+        .msg.sent { align-self: flex-end; background: #056162; color: white; border-bottom-right-radius: 2px; }
+        .msg.received { align-self: flex-start; background: #262d31; color: white; border-bottom-left-radius: 2px; }
+
+        /* --- Navigation --- */
+        nav.bottom-nav {
+            position: fixed; bottom: 0; width: 100%; height: 75px;
+            background: var(--nav-bg); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        .nav-link { 
+            background: none; border: none; color: var(--text-muted); 
+            display: flex; flex-direction: column; align-items: center; font-size: 11px;
+            cursor: pointer; font-family: 'Cairo';
+        }
+        .nav-link.active { color: var(--primary); }
+        .nav-link i { font-size: 22px; margin-bottom: 4px; }
+
+        /* --- Toast & Notif --- */
+        #toast {
+            position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: #000; padding: 10px 25px; 
+            border-radius: 50px; font-size: 13px; font-weight: bold; display: none; z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">BOUDHINA SHOP</div>
+        <div class="header-actions">
+            <button class="action-icon" onclick="app.showNotifs()">
+                <i class="fa-solid fa-bell"></i>
+                <span class="dot" id="notif-dot"></span>
+            </button>
+            <button class="action-icon" onclick="app.nav('cart')">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span class="badge" id="cart-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="p-home" class="page active">
+            <div id="home-content"></div>
+        </div>
+
+        <div id="p-sell" class="page">
+            <h2 data-lang="sell_title">إضافة عرض جديد</h2>
+            <div class="form-group">
+                <label data-lang="label_game">اسم اللعبة</label>
+                <input type="text" id="in-title" class="input-control" placeholder="مثال: حساب فري فاير">
+            </div>
+            <div class="form-group">
+                <label data-lang="label_price">السعر المطلوب (DT)</label>
+                <input type="number" id="in-price" class="input-control" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label data-lang="label_desc">تفاصيل الحساب</label>
+                <textarea id="in-desc" class="input-control" rows="3" placeholder="المستوى، السكنات..."></textarea>
+            </div>
+            <div class="form-group">
+                <label data-lang="label_images">صور المنتج (حتى 3 صور)</label>
+                <div class="upload-grid">
+                    <div class="upload-box" onclick="document.getElementById('f1').click()">
+                        <input type="file" id="f1" hidden onchange="app.preview(this, 'img1')">
+                        <img id="img1" src="" style="display:none">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <div class="upload-box" onclick="document.getElementById('f2').click()">
+                        <input type="file" id="f2" hidden onchange="app.preview(this, 'img2')">
+                        <img id="img2" src="" style="display:none">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <div class="upload-box" onclick="document.getElementById('f3').click()">
+                        <input type="file" id="f3" hidden onchange="app.preview(this, 'img3')">
+                        <img id="img3" src="" style="display:none">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="app.publish()" data-lang="btn_publish">نشر العرض الآن</button>
+        </div>
+
+        <div id="p-cart" class="page">
+            <h2 data-lang="cart_title" style="text-align: center;">قفتي</h2>
+            <div id="cart-items"></div>
+        </div>
+
+        <div id="p-settings" class="page">
+            <h2 data-lang="settings_title">الإعدادات</h2>
+            <div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 15px;">
+                <button class="btn btn-outline" onclick="app.toggleTheme()">
+                    <i class="fa-solid fa-moon"></i> <span data-lang="btn_theme">الوضع الداكن / الفاتح</span>
+                </button>
+                <div class="form-group" style="margin:0">
+                    <label data-lang="label_lang">لغة التطبيق</label>
+                    <select class="input-control" onchange="app.changeLang(this.value)">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                    </select>
+                </div>
+                <button class="btn btn-danger" onclick="app.clearAll()" style="margin-top:20px">مسح جميع البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chat-win" class="chat-overlay">
+        <div class="chat-header">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <i class="fa-solid fa-chevron-right" onclick="app.closeChat()" style="cursor:pointer"></i>
+                <div>
+                    <b id="chat-name">اسم البائع</b><br>
+                    <small style="color:var(--secondary)">متصل الآن</small>
+                </div>
+            </div>
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </div>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div style="padding:15px; display:flex; gap:10px; background:var(--nav-bg); border-top:1px solid var(--border);">
+            <input type="text" id="chat-input" class="input-control" placeholder="اكتب رسالة للبائع...">
+            <button class="btn btn-primary" style="width:60px" onclick="app.sendMsg()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-link active" onclick="app.nav('home', this)">
+            <i class="fa-solid fa-house-door"></i>
+            <span data-lang="nav_home">الرئيسية</span>
+        </button>
+        <button class="nav-link" onclick="app.nav('sell', this)">
+            <i class="fa-solid fa-plus-square"></i>
+            <span data-lang="nav_sell">بيع</span>
+        </button>
+        <button class="nav-link" onclick="app.nav('cart', this)">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span data-lang="nav_cart">القفة</span>
+        </button>
+        <button class="nav-link" onclick="app.nav('settings', this)">
+            <i class="fa-solid fa-user-circle"></i>
+            <span data-lang="nav_settings">حسابي</span>
+        </button>
+    </nav>
+
+    <div id="toast"></div>
+
+    <audio id="notif-sound" src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3"></audio>
+
+    <script>
+        const i18n = {
+            ar: {
+                sell_title: "إضافة عرض جديد", cart_title: "القفة", settings_title: "الإعدادات",
+                nav_home: "الرئيسية", nav_sell: "إضافة", nav_settings: "حسابي", nav_cart: "القفة",
+                label_game: "اسم اللعبة", label_price: "السعر (DT)", label_desc: "الوصف",
+                label_images: "الصور (حتى 3)", btn_publish: "نشر العرض", label_lang: "اللغة",
+                btn_theme: "تغيير المظهر", add_to_cart: "أضف للقفة", chat: "دردش مع البائع", 
+                remove: "حذف", empty_home: "لا يوجد عروض حالياً!", empty_cart: "القفة فارغة"
+            },
+            en: {
+                sell_title: "Add New Offer", cart_title: "My Cart", settings_title: "Settings",
+                nav_home: "Home", nav_sell: "Sell", nav_settings: "Account", nav_cart: "Cart",
+                label_game: "Game Name", label_price: "Price (DT)", label_desc: "Description",
+                label_images: "Images (Max 3)", btn_publish: "Publish", label_lang: "Language",
+                btn_theme: "Dark/Light Mode", add_to_cart: "Add to Cart", chat: "Chat Seller", 
+                remove: "Delete", empty_home: "No offers yet!", empty_cart: "Cart is empty"
+            },
+            fr: {
+                sell_title: "Nouvelle Offre", cart_title: "Mon Panier", settings_title: "Paramètres",
+                nav_home: "Accueil", nav_sell: "Vendre", nav_settings: "Compte", nav_cart: "Panier",
+                label_game: "Nom du jeu", label_price: "Prix (DT)", label_desc: "Description",
+                label_images: "Images (Max 3)", btn_publish: "Publier", label_lang: "Langue",
+                btn_theme: "Mode Sombre/Clair", add_to_cart: "Ajouter", chat: "Discuter", 
+                remove: "Supprimer", empty_home: "Aucune offre!", empty_cart: "Panier vide"
+            }
+        };
+
+        const app = {
+            lang: 'ar',
+            db: JSON.parse(localStorage.getItem('b_db')) || [],
+            cart: JSON.parse(localStorage.getItem('b_cart')) || [],
+            tempImgs: [],
+            activePartner: '',
+            hasNewNotif: false,
+
+            init() {
+                this.updateLang();
+                this.renderHome();
+                this.updateBadge();
+                console.log("App Started...");
+            },
+
+            nav(id, btn) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById('p-' + id).classList.add('active');
+                if(btn) {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    btn.classList.add('active');
+                }
+                if(id === 'home') this.renderHome();
+                if(id === 'cart') this.renderCart();
+            },
+
+            preview(input, imgId) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById(imgId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    img.parentElement.querySelector('i').style.display = 'none';
+                    this.tempImgs.push(e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            },
+
+            publish() {
+                const title = document.getElementById('in-title').value;
+                const price = document.getElementById('in-price').value;
+                const desc = document.getElementById('in-desc').value;
+
+                if(!title || !price || this.tempImgs.length === 0) return this.toast("أكمل البيانات والصور");
+
+                const item = { 
+                    id: Date.now(), title, price, desc, 
+                    images: [...this.tempImgs], 
+                    seller: "Seller_" + Math.floor(Math.random()*900 + 100) 
+                };
+                this.db.push(item);
+                localStorage.setItem('b_db', JSON.stringify(this.db));
+                this.toast("تم نشر العرض بنجاح!");
+                setTimeout(() => location.reload(), 1000);
+            },
+
+            renderHome() {
+                const container = document.getElementById('home-content');
+                if(this.db.length === 0) {
+                    container.innerHTML = `<div style="text-align:center; padding:100px 20px;">
+                        <i class="fa-solid fa-store-slash" style="font-size:50px; color:var(--text-muted); margin-bottom:20px"></i>
+                        <p style="color:var(--text-muted)">${i18n[this.lang].empty_home}</p>
+                    </div>`;
+                    return;
+                }
+                container.innerHTML = `<div class="products-grid">` + this.db.map(p => `
+                    <div class="card">
+                        <div class="card-img-container">${p.images.map(img => `<img src="${img}">`).join('')}</div>
+                        <div class="card-body">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <b>${p.title}</b>
+                                <span class="price-tag">${p.price} DT</span>
+                            </div>
+                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px">${p.desc}</p>
+                            <button class="btn btn-primary" onclick="app.addToCart(${p.id})">
+                                <i class="fa-solid fa-cart-plus"></i> ${i18n[this.lang].add_to_cart}
+                            </button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+            },
+
+            addToCart(id) {
+                const item = this.db.find(p => p.id === id);
+                if(this.cart.find(c => c.id === id)) return this.toast("موجود في القفة");
+                this.cart.push(item);
+                localStorage.setItem('b_cart', JSON.stringify(this.cart));
+                this.updateBadge();
+                this.toast("تمت الإضافة للقفة");
+            },
+
+            renderCart() {
+                const container = document.getElementById('cart-items');
+                if(this.cart.length === 0) {
+                    container.innerHTML = `<p style="text-align:center; margin-top:50px;">${i18n[this.lang].empty_cart}</p>`;
+                    return;
+                }
+                container.innerHTML = this.cart.map(p => `
+                    <div class="card" style="display:flex; padding:12px; gap:12px; align-items:center; margin-bottom:12px;">
+                        <img src="${p.images[0]}" style="width:70px; height:70px; border-radius:12px; object-fit:cover;">
+                        <div style="flex:1"><b>${p.title}</b><br><small>${p.price} DT</small></div>
+                        <div style="display:flex; flex-direction:column; gap:5px">
+                            <button class="btn btn-secondary" style="padding:8px 12px; font-size:12px" onclick="app.openChat('${p.seller}')">${i18n[this.lang].chat}</button>
+                            <button class="btn btn-danger" style="padding:8px 12px; font-size:12px" onclick="app.removeFromCart(${p.id})"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            removeFromCart(id) {
+                this.cart = this.cart.filter(c => c.id !== id);
+                localStorage.setItem('b_cart', JSON.stringify(this.cart));
+                this.updateBadge();
+                this.renderCart();
+            },
+
+            // --- نظام الدردشة والإشعارات ---
+            openChat(sellerName) {
+                this.activePartner = sellerName;
+                document.getElementById('chat-name').innerText = sellerName;
+                document.getElementById('chat-win').style.display = 'flex';
+                this.renderMsgs();
+            },
+
+            closeChat() { document.getElementById('chat-win').style.display = 'none'; },
+
+            sendMsg() {
+                const input = document.getElementById('chat-input');
+                const val = input.value.trim();
+                if(!val) return;
+
+                let history = JSON.parse(localStorage.getItem('chat_' + this.activePartner)) || [];
+                history.push({ text: val, type: 'sent' }); // أنا أرسلت
+                localStorage.setItem('chat_' + this.activePartner, JSON.stringify(history));
+                
+                input.value = '';
+                this.renderMsgs();
+
+                // محاكاة رد البائع بعد ثواني
+                setTimeout(() => {
+                    this.receiveReply(this.activePartner);
+                }, 2000);
+            },
+
+            receiveReply(partner) {
+                let history = JSON.parse(localStorage.getItem('chat_' + partner)) || [];
+                history.push({ text: "مرحباً! نعم العرض لا يزال متوفراً. هل أنت جاهز للشراء؟", type: 'received' });
+                localStorage.setItem('chat_' + partner, JSON.stringify(history));
+                
+                if(this.activePartner === partner && document.getElementById('chat-win').style.display === 'flex') {
+                    this.renderMsgs();
+                } else {
+                    this.triggerNotif();
+                }
+            },
+
+            triggerNotif() {
+                this.hasNewNotif = true;
+                document.getElementById('notif-dot').style.display = 'block';
+                document.getElementById('notif-sound').play();
+                this.toast("رسالة جديدة من البائع!");
+            },
+
+            showNotifs() {
+                if(!this.hasNewNotif) return this.toast("لا توجد إشعارات جديدة");
+                this.hasNewNotif = false;
+                document.getElementById('notif-dot').style.display = 'none';
+                this.nav('cart');
+                this.toast("افتح الدردشة لقراءة الرسائل");
+            },
+
+            renderMsgs() {
+                const container = document.getElementById('chat-msgs');
+                const history = JSON.parse(localStorage.getItem('chat_' + this.activePartner)) || [];
+                container.innerHTML = history.map(m => `<div class="msg ${m.type}">${m.text}</div>`).join('');
+                container.scrollTop = container.scrollHeight;
+            },
+
+            // --- إعدادات النظام ---
+            toggleTheme() { document.body.classList.toggle('light-mode'); },
+
+            changeLang(v) { this.lang = v; this.updateLang(); this.renderHome(); },
+
+            updateLang() {
+                document.querySelectorAll('[data-lang]').forEach(el => {
+                    const key = el.getAttribute('data-lang');
+                    el.innerText = i18n[this.lang][key];
+                });
+                document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+            },
+
+            updateBadge() { document.getElementById('cart-badge').innerText = this.cart.length; },
+
+            clearAll() { if(confirm("هل تريد مسح كل شيء؟")) { localStorage.clear(); location.reload(); } },
+
+            toast(m) {
+                const t = document.getElementById('toast');
+                t.innerText = m; t.style.display = 'block';
+                setTimeout(() => t.style.display = 'none', 3000);
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
